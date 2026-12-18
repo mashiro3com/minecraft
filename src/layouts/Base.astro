@@ -1,0 +1,63 @@
+---
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import rgFont from "../styles/fonts/LINESeedJP-Rg.woff2?url";
+import bdFont from "../styles/fonts/LINESeedJP-Bd.woff2?url";
+import chibi from "../assets/chibi_n.webp";
+
+const title = "ましろ鯖 | Minecraftサーバー案内";
+const description = "Discordに参加すると、Minecraftのましろ鯖に参加できます。サーバーアドレスのコピー、スペックやルールの案内。";
+const og = await getImage({ src: chibi, width: 600, height: 600, format: "webp", quality: 70 });
+const ogUrl = new URL(og.src, Astro.site).href;
+const canonical = new URL("/", Astro.site).href;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffd9ec" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preload" href={rgFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bdFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      const toast = document.getElementById("toast");
+      let timer: number | undefined;
+      const say = (msg: string) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("is-on");
+        clearTimeout(timer);
+        timer = window.setTimeout(() => toast.classList.remove("is-on"), 1800);
+      };
+      document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+        b.hidden = false;
+        b.addEventListener("click", async () => {
+          const text = b.dataset.copy!;
+          try { await navigator.clipboard.writeText(text); }
+          catch {
+            const t = document.createElement("textarea");
+            t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+            document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+          }
+          const label = b.querySelector("span");
+          const old = label?.textContent;
+          if (label) { label.textContent = "コピーした！"; setTimeout(() => (label.textContent = old ?? "コピー"), 1600); }
+          say(`${text} をコピーしました`);
+        });
+      });
+    </script>
+  </body>
+</html>

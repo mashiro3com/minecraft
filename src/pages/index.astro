@@ -1,0 +1,108 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import chibi from "../assets/chibi_n.webp";
+import { servers, DISCORD } from "../data/site";
+---
+<Base>
+  <header class="nav">
+    <div class="container nav__in">
+      <a class="mark" href="#top">ましろ鯖</a>
+      <nav aria-label="メイン">
+        <ul>
+          <li><a href="#servers">サーバー</a></li>
+          <li><a href="#join">参加のしかた</a></li>
+          <li><a class="btn btn--sm" href={DISCORD} target="_blank" rel="noopener noreferrer"><span>Discordに参加</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero__in">
+        <div class="hero__text">
+          <h1>ましろ鯖へ<br />ようこそ！</h1>
+          <p class="lead">Discordに参加すると、Minecraftのましろ鯖に参加できます。</p>
+          <div class="btns">
+            <a class="btn btn--primary" href={DISCORD} target="_blank" rel="noopener noreferrer"><span>Discordに参加</span></a>
+            <a class="btn btn--ghost" href="#servers"><span>アドレスを見る</span></a>
+          </div>
+        </div>
+        <div class="hero__art">
+          <i class="spark spark--a" aria-hidden="true"></i><i class="spark spark--b" aria-hidden="true"></i><i class="spark spark--c" aria-hidden="true"></i>
+          <div class="disc"><Image class="chibi" src={chibi} width={640} height={640} format="webp" quality={62} alt="ましろ鯖のちびキャラクター" loading="eager" fetchpriority="high" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="servers">
+      <div class="container">
+        <div class="head">
+          <h2>サーバー</h2>
+          <p class="lead">アドレスのボタンを押すとコピーできます。</p>
+        </div>
+        <div class="wells">
+          {servers.map((s, i) => (
+            <article class={`well well--${i === 0 ? "pink" : "lilac"}${s.status === "soon" ? " is-soon" : ""}`} id={s.id}>
+              <div class="well__top">
+                <div class="tags">{s.tags.map((t) => <span class="tag">{t}</span>)}</div>
+                <h3>{s.id}<small>{s.name}</small></h3>
+                <p>{s.lead}</p>
+              </div>
+
+              <div class="addr">
+                <code>{s.host}</code>
+                <button class="btn btn--sm" type="button" data-copy={s.host} hidden><span>コピー</span></button>
+              </div>
+
+              <div class="cols">
+                <section aria-labelledby={`${s.id}-spec`}>
+                  <h4 id={`${s.id}-spec`}>スペック</h4>
+                  <dl class="specs">
+                    {s.specs.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+                  </dl>
+                </section>
+                {s.rules.length > 0 && (<section aria-labelledby={`${s.id}-rule`}>
+                  <h4 id={`${s.id}-rule`}>ルール</h4>
+                  <ol class="rules">{s.rules.map((r) => <li>{r}</li>)}</ol>
+                </section>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec sec--band" id="join">
+      <div class="container">
+        <div class="head"><h2>参加のしかた</h2></div>
+        <ol class="steps">
+          <li><b class="num">1</b><h3>Discordに参加</h3><p>下のボタンからましろ鯖のDiscordへ。</p></li>
+          <li><b class="num">2</b><h3>案内を読む</h3><p>ルールとお知らせを読んでね。</p></li>
+          <li><b class="num">3</b><h3>アドレスを入れる</h3><p>コピーしたアドレスをMinecraftに貼ってね。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="container">
+        <div class="say">
+          <div>
+            <p>Discordで待ってます。</p>
+            <a class="btn btn--primary" href={DISCORD} target="_blank" rel="noopener noreferrer"><span>Discordに参加</span></a>
+          </div>
+          <Image class="say__chibi" src={chibi} width={360} height={360} format="webp" quality={55} alt="" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="container foot__in">
+      <a href="https://mashiro3.com" rel="noopener">mashiro3.com</a>
+      <p>© 2026 mashiro3</p>
+    </div>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</Base>
